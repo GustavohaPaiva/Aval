@@ -6,7 +6,7 @@
 No Syagri oficial (`dnmjjgeqaigrvdsflqrs`) entraram `20261127150000_notificacao_dolar_somente_gestor` e `20261127160000_comissao_gestor_faixas`. A função de aviso passou a gravar para o gestor, a política de `notifications` esconde `exchange_rate_changed` de quem não é gestor, e o gatilho `cotacoes_moeda_after_insert_refresh_precos` continua. Os 1.020 avisos de dólar já gravados permaneceram. Nenhum push de consultor estava pendente, então a atualização de entregas abertas não mudou linha. A tabela `comissao_gestor_faixas` ficou com as seis faixas, de 0 a 0,400, e RLS ligada. Títulos e recebimentos continuam zerados. A função `enviar-push-notificacao` foi publicada de novo, versão 6, com `verify_jwt` desligado. Secrets de produção não foram regravados. Migrations antigas que já estavam no oficial com outro número não foram reexecutadas. Nenhum recebimento nem aviso novo foi gerado.
 
 ## O que foi publicado
-A comissão do gestor incide sobre o lucro bruto. A cotação do dólar fica com o gestor. O site oficial segue o push da `main` para https://aval-fertilizantes.online.
+A comissão do gestor incide sobre o lucro bruto. A cotação do dólar fica com o gestor. O commit `0ded908` está em `main`. O workflow Deploy GitHub Pages `46058039369` concluiu com sucesso. https://aval-fertilizantes.online respondeu 200, e o pacote publicado calcula a comissão sobre o lucro bruto e só mostra a cotação do dólar ao gestor. A tela autenticada não foi percorrida.
 
 ## Próxima etapa
 Entrar como gestor e conferir um período com lucro e o Excel. Entrar como consultor e conferir que a cotação do dólar saiu da central e do contador.
