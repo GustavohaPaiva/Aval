@@ -11,6 +11,11 @@ const PEDIDO_TYPES = new Set([
 const BACKOFF_MINUTES = [1, 5, 15, 60, 180]
 const STALE_PROCESSING_MS = 10 * 60 * 1000
 
+export function exchangeRatePushAllowed({ type, role }) {
+  if (type !== 'exchange_rate_changed') return true
+  return role === 'gestor'
+}
+
 export function isUuid(value) {
   return typeof value === 'string' && UUID_RE.test(value)
 }

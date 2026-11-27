@@ -1,4 +1,9 @@
 import { AVISO_VENCIMENTO_TIPO } from './vencimentoAvisos'
+import {
+  EXCHANGE_RATE_NOTIFICATION_TYPE,
+  exchangeRateVisibleTo,
+  notificationVisibleToRole,
+} from './notificationRules'
 import { supabase } from './supabase'
 
 export const NOTIFICATIONS_CHANGED_EVENT = 'aval:notifications-changed'
@@ -23,6 +28,11 @@ function mapNotification(row) {
   }
 }
 
+function withoutExchangeRate(query, role) {
+  if (exchangeRateVisibleTo(role)) return query
+  return query.neq('type', EXCHANGE_RATE_NOTIFICATION_TYPE)
+}
+
 export async function fetchNotifications(params = {}) {
   let q = supabase
     .from('notifications')
@@ -43,6 +53,7 @@ export async function fetchNotifications(params = {}) {
   if (params.unreadOnly) {
     q = q.is('read_at', null)
   }
+  q = withoutExchangeRate(q, params.role)
 
   const { data, error } = await q
   if (error) return { ok: false, error: error.message }
@@ -65,18 +76,22 @@ export async function fetchNotifications(params = {}) {
 
   return {
     ok: true,
-    rows: rows.map((row) => ({
-      ...row,
-      sender_nome: row.sender_id ? senderNomeById[row.sender_id] ?? null : null,
-    })),
+    rows: rows
+      .filter((row) => notificationVisibleToRole(row.type, params.role))
+      .map((row) => ({
+        ...row,
+        sender_nome: row.sender_id ? senderNomeById[row.sender_id] ?? null : null,
+      })),
   }
 }
 
-export async function fetchUnreadNotificationCount() {
-  const { count, error } = await supabase
+export async function fetchUnreadNotificationCount({ role } = {}) {
+  let q = supabase
     .from('notifications')
     .select('id', { count: 'exact', head: true })
     .is('read_at', null)
+  q = withoutExchangeRate(q, role)
+  const { count, error } = await q
 
   if (error) return { ok: false, error: error.message }
   return { ok: true, count: count ?? 0 }
@@ -106,11 +121,13 @@ export async function markNotificationUnread(notificationId) {
   return { ok: true }
 }
 
-export async function markAllNotificationsRead() {
-  const { error } = await supabase
+export async function markAllNotificationsRead({ role } = {}) {
+  let q = supabase
     .from('notifications')
     .update({ read_at: new Date().toISOString() })
     .is('read_at', null)
+  q = withoutExchangeRate(q, role)
+  const { error } = await q
 
   if (error) return { ok: false, error: error.message }
   emitNotificationsChanged()

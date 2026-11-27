@@ -415,7 +415,7 @@ export function MainLayout() {
     let cancelled = false;
 
     async function loadCount() {
-      const result = await fetchUnreadNotificationCount();
+      const result = await fetchUnreadNotificationCount({ role });
       if (!cancelled && result.ok) {
         setUnreadNotifications(result.count);
         void syncAppBadge(result.count);

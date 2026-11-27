@@ -1,5 +1,14 @@
 # Decisões
 
+## 2026-11-27 — Publicação no Syagri oficial
+O usuário autorizou a publicação completa. No Syagri (`dnmjjgeqaigrvdsflqrs`) entraram as migrations `20261127150000_notificacao_dolar_somente_gestor` e `20261127160000_comissao_gestor_faixas`, e a função `enviar-push-notificacao` foi republicada com `verify_jwt` desligado. Os avisos de dólar já gravados permaneceram. Nenhum recebimento foi lançado. Migrations locais anteriores que já existiam no oficial com outro número de versão não foram rodadas de novo. O frontend publicado é o push da `main` no GitHub Pages.
+
+## 2026-11-27 — Comissão do gestor
+Entram pedidos `converted` e ativos, pela data de negociação. Sem essa data, vale o dia de `created_at` em America/Sao_Paulo. O valor é volume × proposta. O custo é `custo_icms_unitario`, sem ICMS, congelado no pedido. Catálogo, impostos e quitação não entram. A margem é `(total de vendas / total de custos − 1) × 100`, sem média dos pedidos e sem arredondar antes da faixa. Custo zerado, período vazio e margem inválida não geram comissão. O percentual, de 0,200% a 0,400%, incide sobre o lucro bruto do período: `lucro bruto × (percentual / 100)`. Lucro negativo não gera comissão. A comissão do consultor continua sobre o valor da venda. As faixas ficam em `comissao_gestor_faixas`, editáveis só pelo gestor. O fim da faixa não entra. Faixas que se cruzam não são gravadas.
+
+## 2026-11-27 — Cotação do dólar só para o gestor
+O INSERT em `cotacoes_moeda` avisa os gestores. O consultor não recebe a notificação, o push nem lê o histórico, inclusive o que já estava gravado. Lista de produtos, vencimento e as demais notificações permanecem. O recálculo de preço da cotação não muda. A migration entrou só no Syagri-Test. O banco oficial não entrou.
+
 ## 2026-11-19 — Dólar do pedido ao fornecedor
 O dólar negociado vem do câmbio gravado na linha da negociação ou, se ele não foi gravado, do custo em reais congelado naquela venda dividido pelo líquido em dólar do próprio item. A cotação vigente não entra. Se a conta não fecha, o campo fica vazio para preenchimento manual. O valor salvo em `compra_itens.taxa_dolar` prevalece sobre a negociação ao reabrir. Pedido antigo sem essa coluna usa o unitário em reais já gravado, quando existe. A coluna foi criada no Syagri-Test e, em 19/11, no Syagri oficial. Nenhuma compra foi regravada.
 

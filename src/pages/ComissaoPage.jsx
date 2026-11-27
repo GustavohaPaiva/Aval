@@ -34,6 +34,7 @@ import {
   TIPOS_COMISSAO_PRODUTO,
 } from "../utils/comissaoCalculations";
 import { formatShortDate } from "../utils/formatShortDate";
+import { ComissaoGestorPanel } from "./ComissaoGestorPanel";
 import { comissaoLiberadaPorQuitacao } from "../utils/financeiroSituacao";
 import { resumoFinanceiroPedidos } from "../services/financeiroService";
 import {
@@ -787,6 +788,7 @@ export function ComissaoPage() {
   const navigate = useNavigate();
   const { role } = useAuth();
   const isGestor = role === "gestor";
+  const [aba, setAba] = useState("consultores");
   const [registros, setRegistros] = useState([]);
   const [liberacaoByPedido, setLiberacaoByPedido] = useState({});
   const [loading, setLoading] = useState(true);
@@ -1025,21 +1027,61 @@ export function ComissaoPage() {
       <PageHeader
         eyebrow="Aval"
         title="Comissão"
-        description="Histórico de comissões geradas por simulação/pedido, com valor, data e status do ciclo."
+        description={
+          aba === "gestor"
+            ? "Comissão do gestor sobre as vendas convertidas e ativas do período."
+            : "Histórico de comissões geradas por simulação/pedido, com valor, data e status do ciclo."
+        }
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full"
-            onClick={() => setParamsOpen(true)}
-          >
-            Ver parâmetros de comissão
-          </Button>
+          aba === "consultores" ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => setParamsOpen(true)}
+            >
+              Ver parâmetros de comissão
+            </Button>
+          ) : null
         }
       />
 
-      {error ? <AlertMessage>{error}</AlertMessage> : null}
+      <div
+        role="tablist"
+        aria-label="Comissões"
+        className="flex flex-wrap gap-1 rounded-2xl bg-slate-100/90 p-1 ring-1 ring-slate-200/70"
+      >
+        {(isGestor
+          ? [
+              ["consultores", "Comissão dos consultores"],
+              ["gestor", "Comissão do gestor"],
+            ]
+          : [["consultores", "Comissão dos consultores"]]
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={aba === key}
+            className={[
+              "min-h-10 flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
+              aba === key
+                ? "bg-white text-primary-800 shadow-sm ring-1 ring-slate-200/80"
+                : "text-slate-600 hover:text-slate-900",
+            ].join(" ")}
+            onClick={() => setAba(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
+      {aba === "gestor" && isGestor ? <ComissaoGestorPanel /> : null}
+
+      {aba === "consultores" && error ? <AlertMessage>{error}</AlertMessage> : null}
+
+      {aba === "consultores" ? (
+      <>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:rounded-3xl">
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
@@ -1259,6 +1301,8 @@ export function ComissaoPage() {
           void loadPage(() => true);
         }}
       />
+      </>
+      ) : null}
     </div>
   );
 }

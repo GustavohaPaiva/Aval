@@ -5,6 +5,7 @@ import {
   buildPushPayload,
   canClaimDelivery,
   deliveryResultPatch,
+  exchangeRatePushAllowed,
   isUuid,
   notificationTargetPath,
 } from "./pushLogic.js";
@@ -270,11 +271,27 @@ async function sendOne(admin, claimed) {
     .eq("id", notification.recipient_id)
     .maybeSingle();
 
-  const { count: unreadCount } = await admin
+  if (!exchangeRatePushAllowed({
+    type: notification.type,
+    role: profile?.role ?? null,
+  })) {
+    await patchDelivery(
+      admin,
+      claimed.id,
+      deliveryResultPatch(claimed.attempts, "skipped", "exchange_rate_consultor", Date.now()),
+    );
+    return { outcome: "skipped" };
+  }
+
+  let unreadQuery = admin
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .eq("recipient_id", notification.recipient_id)
     .is("read_at", null);
+  if (profile?.role !== "gestor") {
+    unreadQuery = unreadQuery.neq("type", "exchange_rate_changed");
+  }
+  const { count: unreadCount } = await unreadQuery;
 
   const payload = buildPushPayload({
     title: notification.title,

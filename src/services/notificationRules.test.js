@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   LISTA_TITLES,
   consultorRecipient,
+  exchangeRateVisibleTo,
   gestorRecipients,
+  notificationVisibleToRole,
   notificationWritePlan,
   planListaNotifications,
 } from "./notificationRules";
@@ -27,6 +29,52 @@ function lote(partial) {
 function produto(partial) {
   return { kind: "produto", ...lista, ...partial };
 }
+
+describe("cotação do dólar", () => {
+  it("fica visível só para o gestor", () => {
+    expect(exchangeRateVisibleTo("gestor")).toBe(true);
+    expect(exchangeRateVisibleTo("consultor")).toBe(false);
+    expect(exchangeRateVisibleTo("financeiro")).toBe(false);
+    expect(exchangeRateVisibleTo("logistica")).toBe(false);
+    expect(notificationVisibleToRole("exchange_rate_changed", "consultor")).toBe(false);
+    expect(notificationVisibleToRole("exchange_rate_changed", "gestor")).toBe(true);
+  });
+
+  it("preserva os outros tipos para o consultor", () => {
+    for (const type of [
+      "price_list_changed",
+      "approval_request",
+      "order_approved",
+      "pagamento_vencimento",
+      "simulation_saved",
+    ]) {
+      expect(notificationVisibleToRole(type, "consultor")).toBe(true);
+      expect(notificationVisibleToRole(type, "gestor")).toBe(true);
+    }
+  });
+
+  const sql = readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../supabase/migrations/20261127150000_notificacao_dolar_somente_gestor.sql",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  );
+
+  it("grava e consulta a cotação só para o gestor", () => {
+    expect(sql).toContain("p.role = 'gestor'::public.user_role");
+    expect(sql).not.toContain("p.role = 'consultor'::public.user_role");
+    expect(sql).toContain("notifications_select_own");
+    expect(sql).toContain("notifications_update_own");
+    expect(sql).toContain("exchange_rate_consultor");
+    expect(sql).toContain("push_apikey");
+    expect(sql).not.toContain("trg_cotacoes_moeda_atualizar_precos_internos");
+    expect(sql).not.toContain("notify_consultores_price_list_changed");
+    expect(sql).toContain("'price_list_changed'");
+  });
+});
 
 describe("público da simulação", () => {
   it("avisa os gestores quando o consultor pede aprovação, e não inclui o autor", () => {

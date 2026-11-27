@@ -24,6 +24,7 @@ import {
   notificationOpensPedido,
   notificationTypeLabel,
 } from "../services/notificationService";
+import { notificationVisibleToRole } from "../services/notificationRules";
 import { AVISO_VENCIMENTO_TIPO } from "../services/vencimentoAvisos";
 
 const NOTIFICATION_TYPES = [
@@ -43,13 +44,17 @@ const NOTIFICATION_TYPES = [
   "push_test",
 ];
 
-const TYPE_OPTIONS = [
-  { value: "", label: "Todos os tipos" },
-  ...NOTIFICATION_TYPES.map((type) => ({
-    value: type,
-    label: notificationTypeLabel(type),
-  })),
-];
+function typeOptionsFor(role) {
+  return [
+    { value: "", label: "Todos os tipos" },
+    ...NOTIFICATION_TYPES
+      .filter((type) => notificationVisibleToRole(type, role))
+      .map((type) => ({
+        value: type,
+        label: notificationTypeLabel(type),
+      })),
+  ];
+}
 
 const READ_STATUS_OPTIONS = [
   { value: "", label: "Todos os status" },
@@ -159,7 +164,7 @@ export function NotificacoesPage() {
     async (_signal, isActive) => {
       setLoading(true);
       setError(null);
-      const result = await fetchNotifications({ limit: 200 });
+      const result = await fetchNotifications({ limit: 200, role });
       if (!isActive()) return;
       setLoading(false);
       if (!result.ok) {
@@ -169,7 +174,7 @@ export function NotificacoesPage() {
       }
       setRows(result.rows);
     },
-    [reloadToken],
+    [reloadToken, role],
   );
 
   const senderOptions = useMemo(() => {
@@ -193,7 +198,8 @@ export function NotificacoesPage() {
   const filtered = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
     return rows.filter((row) => {
-      if (type && row.type !== type) return false;
+      if (!notificationVisibleToRole(row.type, role)) return false;
+      if (type && notificationVisibleToRole(type, role) && row.type !== type) return false;
 
       if (readStatus === "unread" && row.read_at) return false;
       if (readStatus === "read" && !row.read_at) return false;
@@ -232,9 +238,13 @@ export function NotificacoesPage() {
     senderId,
     dateFrom,
     dateTo,
+    role,
   ]);
 
-  const unreadCount = rows.filter((row) => !row.read_at).length;
+  const unreadCount = rows.filter(
+    (row) => !row.read_at && notificationVisibleToRole(row.type, role),
+  ).length;
+  const typeOptions = typeOptionsFor(role);
 
   async function handleOpen(notification) {
     setOpeningId(notification.id);
@@ -289,7 +299,7 @@ export function NotificacoesPage() {
   async function handleMarkAllRead() {
     setMarkingAll(true);
     try {
-      const result = await markAllNotificationsRead();
+      const result = await markAllNotificationsRead({ role });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -422,7 +432,7 @@ export function NotificacoesPage() {
                 label="Tipo"
                 value={type}
                 onChange={(e) => patchFilters({ type: e.target.value })}
-                options={TYPE_OPTIONS}
+                options={typeOptions}
               />
               <Select
                 label="Status"

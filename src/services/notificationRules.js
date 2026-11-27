@@ -5,6 +5,18 @@
  * 20261013180000_notificacoes_mesmo_publico.sql segue estes textos e públicos.
  */
 
+export const EXCHANGE_RATE_NOTIFICATION_TYPE = "exchange_rate_changed";
+
+/** Cotação do dólar fica só com o gestor. Os demais tipos não mudam. */
+export function exchangeRateVisibleTo(role) {
+  return role === "gestor";
+}
+
+export function notificationVisibleToRole(type, role) {
+  if (type === EXCHANGE_RATE_NOTIFICATION_TYPE) return exchangeRateVisibleTo(role);
+  return true;
+}
+
 export const LISTA_TITLES = {
   chegada: "Chegada de novos produtos",
   atualizada: "Lista de produtos atualizada",

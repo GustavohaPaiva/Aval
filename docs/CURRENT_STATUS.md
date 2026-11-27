@@ -1,3 +1,30 @@
+# Estado atual — 2026-11-27, publicação da comissão do gestor
+
+## Verificado nesta revisão
+73 testes da comissão do gestor, do Excel, das regras de notificação e do push passaram. Na suíte completa, 316 passaram e 5 falharam por `ENOENT` ao abrir planilhas em `Planilhas de Fornecedores/`, pasta fora do Git e já ausente antes desta entrega. O lint dos arquivos da entrega ficou limpo. O build do Vite concluiu.
+
+No Syagri oficial (`dnmjjgeqaigrvdsflqrs`) entraram `20261127150000_notificacao_dolar_somente_gestor` e `20261127160000_comissao_gestor_faixas`. A função de aviso passou a gravar para o gestor, a política de `notifications` esconde `exchange_rate_changed` de quem não é gestor, e o gatilho `cotacoes_moeda_after_insert_refresh_precos` continua. Os 1.020 avisos de dólar já gravados permaneceram. Nenhum push de consultor estava pendente, então a atualização de entregas abertas não mudou linha. A tabela `comissao_gestor_faixas` ficou com as seis faixas, de 0 a 0,400, e RLS ligada. Títulos e recebimentos continuam zerados. A função `enviar-push-notificacao` foi publicada de novo, versão 6, com `verify_jwt` desligado. Secrets de produção não foram regravados. Migrations antigas que já estavam no oficial com outro número não foram reexecutadas. Nenhum recebimento nem aviso novo foi gerado.
+
+## O que foi publicado
+A comissão do gestor incide sobre o lucro bruto. A cotação do dólar fica com o gestor. O site oficial segue o push da `main` para https://aval-fertilizantes.online.
+
+## Próxima etapa
+Entrar como gestor e conferir um período com lucro e o Excel. Entrar como consultor e conferir que a cotação do dólar saiu da central e do contador.
+
+# Estado atual — 2026-11-27, comissão do gestor e cotação do dólar
+
+## Verificado nesta revisão
+67 testes dos arquivos desta etapa passaram, junto com o Excel de comissão dos consultores. O lint desses arquivos ficou limpo. No Syagri-Test, a migration `20261127150000_notificacao_dolar_somente_gestor` passou: o aviso da cotação aponta para o gestor, a política de `notifications` esconde `exchange_rate_changed` de quem não é gestor, e o gatilho de recálculo de preço continua. Não havia aviso de dólar gravado nesse banco, então nenhum push antigo foi interrompido. A função de push não foi republicada. O banco oficial e o dashboard não foram alterados. A tela autenticada não foi percorrida: `/comissao` abre o login. Em seguida, a base da comissão do gestor passou a ser o lucro bruto: 22 testes desse cálculo e do Excel passaram, e o lint desses arquivos ficou limpo. Banco e comissão dos consultores não foram alterados.
+
+## O que mudou
+A página de comissão ganhou a aba do gestor, com período, indicadores, pedidos, faixas editáveis e Excel `comissao_gestor.xlsx`. A aba dos consultores permanece. A cotação do dólar deixa de ser gerada, enviada e lida pelo consultor. O gestor passa a recebê-la. As faixas do gestor foram criadas no Syagri-Test, com os seis percentuais iniciais, e só o gestor lê ou altera.
+
+## Regra confirmada
+O percentual do gestor incide sobre o lucro bruto do período. Vendas de R$ 100.000 e custos de R$ 80.000, na faixa de 0,300%, geram R$ 60. Lucro negativo, custo zerado e período vazio continuam sem comissão. A comissão do consultor não mudou.
+
+## Próxima etapa
+Entrar como gestor e conferir um período com lucro. Entrar como consultor e conferir que a cotação do dólar saiu da central e do contador.
+
 # Estado atual — 2026-11-19, dólar negociado no pedido ao fornecedor
 
 ## Verificado nesta revisão

@@ -5,6 +5,7 @@ import {
   buildPushPayload,
   canClaimDelivery,
   deliveryResultPatch,
+  exchangeRatePushAllowed,
   notificationTargetPath,
   pushDisplayFromPayload,
   safeNotificationPath,
@@ -23,6 +24,21 @@ import {
 } from './pushStatus'
 
 const SIM = '11111111-2222-4333-8444-555555555555'
+
+describe('push da cotação do dólar', () => {
+  it('não envia ao consultor e continua enviando ao gestor', () => {
+    expect(exchangeRatePushAllowed({ type: 'exchange_rate_changed', role: 'consultor' })).toBe(false)
+    expect(exchangeRatePushAllowed({ type: 'exchange_rate_changed', role: 'financeiro' })).toBe(false)
+    expect(exchangeRatePushAllowed({ type: 'exchange_rate_changed', role: 'gestor' })).toBe(true)
+    expect(exchangeRatePushAllowed({ type: 'exchange_rate_changed', role: null })).toBe(false)
+  })
+
+  it('não bloqueia as outras notificações do consultor', () => {
+    expect(exchangeRatePushAllowed({ type: 'price_list_changed', role: 'consultor' })).toBe(true)
+    expect(exchangeRatePushAllowed({ type: 'pagamento_vencimento', role: 'consultor' })).toBe(true)
+    expect(exchangeRatePushAllowed({ type: 'order_approved', role: 'consultor' })).toBe(true)
+  })
+})
 
 describe('destino da notificação', () => {
   it('segue o mesmo caminho da tela interna', () => {
